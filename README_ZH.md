@@ -10,7 +10,7 @@
 - **双平台**：硅基流动（SiliconFlow）+ OpenRouter，统一 OpenAI 兼容格式。
 - **免费额度**：不填 API Key 也有免费额度可用，开箱即用。
 - **智能缓存**：24 小时 AI 响应缓存，避免重复调用。
-- **开源**：Apache-2.0 许可证，无数据收集。
+- **开源**：MITNC-1.0 许可证，无数据收集。
 
 ## 安装
 
@@ -90,4 +90,4 @@ pnpm zip              # 打包发布
 
 ## 许可证
 
-Apache-2.0
+MITNC-1.0（MIT + NO CLAUDE）许可证，见 [LICENSE](LICENSE)。

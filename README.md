@@ -10,7 +10,7 @@ A browser extension that summarizes webpage content into interactive mind maps. 
 - **Dual Platform**: SiliconFlow (China) + OpenRouter (International), unified OpenAI-compatible API.
 - **Free Tier**: Built-in free quota — works out of the box without an API key.
 - **Smart Cache**: 24-hour AI response cache to avoid redundant API calls.
-- **Open Source**: Apache-2.0 license. No data collection.
+- **Open Source**: MITNC-1.0 license. No data collection.
 
 ## Install
 
@@ -90,4 +90,4 @@ pnpm zip              # Package for Chrome Web Store
 
 ## License
 
-Apache-2.0
+MITNC-1.0 (MIT + No Claude) - see [LICENSE](LICENSE).
