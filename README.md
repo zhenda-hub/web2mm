@@ -92,9 +92,7 @@ pnpm zip              # Package for Chrome Web Store
 
 ## Links
 
-- **Website**: https://zhenda-hub.github.io/web2mm/
-- **Privacy Policy**: https://zhenda-hub.github.io/web2mm/privacy.html
-- **Issues**: https://github.com/zhenda-hub/web2mm/issues
+- **Website**: https://web2mm.pages.dev/
 
 ## License
 
