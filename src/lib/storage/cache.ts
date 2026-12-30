@@ -10,9 +10,8 @@ export interface CacheEntry {
 
 // 简单哈希：textContent 特征 + model
 function generateCacheKey(textContent: string, model: string): string {
-  const head = textContent.slice(0, 100);
   const len = textContent.length;
-  const raw = `${head}:${len}:${model}`;
+  const raw = `${textContent}:${len}:${model}`;
 
   // djb2 hash
   let hash = 5381;
@@ -28,24 +27,13 @@ export async function getCachedResult(
 ): Promise<CacheEntry | null> {
   const key = generateCacheKey(textContent, model);
 
-  return new Promise((resolve) => {
-    chrome.storage.local.get(key, (result) => {
-      const entry = result[key] as CacheEntry | undefined;
-      if (!entry) {
-        resolve(null);
-        return;
-      }
-
-      // 检查是否过期
-      if (Date.now() - entry.timestamp > CACHE_TTL) {
-        chrome.storage.local.remove(key);
-        resolve(null);
-        return;
-      }
-
-      resolve(entry);
-    });
-  });
+  const entry = (await browser.storage.local.get(key))[key] as CacheEntry | undefined;
+  if (!entry) return null;
+  if (Date.now() - entry.timestamp > CACHE_TTL) {
+    await browser.storage.local.remove(key);
+    return null;
+  }
+  return entry;
 }
 
 export async function setCachedResult(
@@ -56,22 +44,11 @@ export async function setCachedResult(
   const key = generateCacheKey(textContent, model);
   const value: CacheEntry = { ...entry, timestamp: Date.now() };
 
-  return new Promise((resolve) => {
-    chrome.storage.local.set({ [key]: value }, resolve);
-  });
+  await browser.storage.local.set({ [key]: value });
 }
 
 export async function clearCache(): Promise<void> {
-  return new Promise((resolve) => {
-    chrome.storage.local.get(null, (items) => {
-      const keysToRemove = Object.keys(items).filter((k) =>
-        k.startsWith(CACHE_PREFIX)
-      );
-      if (keysToRemove.length === 0) {
-        resolve();
-        return;
-      }
-      chrome.storage.local.remove(keysToRemove, resolve);
-    });
-  });
+  const items = await browser.storage.local.get(null);
+  const keys = Object.keys(items).filter(key => key.startsWith(CACHE_PREFIX));
+  if (keys.length) await browser.storage.local.remove(keys);
 }

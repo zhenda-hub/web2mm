@@ -17,7 +17,7 @@ export default defineBackground(() => {
     if (message.action === 'extractAndSummarize') {
       handleExtractAndSummarize(message.tabId, message.source)
         .then((result) => sendResponse({ data: result }))
-        .catch((err) => sendResponse({ error: String(err) }));
+        .catch((err) => sendResponse({ error: err instanceof Error ? err.message : String(err) }));
       return true; // 异步 sendResponse
     }
   });
@@ -29,7 +29,7 @@ export default defineBackground(() => {
     } catch {
       await browser.scripting.executeScript({
         target: { tabId },
-        files: ['content-scripts/content.js'],
+        files: ['/content-scripts/content.js'],
       });
     }
   }
@@ -63,7 +63,8 @@ export default defineBackground(() => {
     let markdown: string;
 
     // 先查缓存
-    const cached = await getCachedResult(content.textContent, settings.model);
+    const cacheModel = settings.apiKey ? settings.platform + ':' + settings.model : 'web2mm-free';
+    const cached = await getCachedResult(content.textContent, cacheModel);
     if (cached) {
       markdown = cached.markdown;
     } else if (settings.apiKey) {
@@ -85,7 +86,7 @@ export default defineBackground(() => {
 
     // 写入缓存
     if (!cached) {
-      await setCachedResult(content.textContent, settings.model, {
+      await setCachedResult(content.textContent, cacheModel, {
         markdown,
         title: content.title,
         url: content.url,

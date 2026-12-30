@@ -259,3 +259,12 @@ html.markmap-dark #mindmap-container {
   text-align: center;
   max-width: 260px;
 }
+
+.quota, #data-notice {
+  text-align: center;
+  line-height: 1.6;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.quota { color: var(--primary); padding: 4px; }
+#data-notice { max-width: 30em; }

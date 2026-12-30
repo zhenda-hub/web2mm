@@ -36,7 +36,12 @@ pnpm build
 2. Click the extension icon to open the side panel
 3. Click **Summarize** (full page) or select text first, then click **Summarize Selection**
 4. AI generates a mind map automatically
-5. Configure API key and model in **Settings**
+
+Free mode allows five successful generations per installation per UTC day, subject to shared capacity. Cache hits are free. Up to 12,000 characters go through Cloudflare to SiliconFlow. Avoid sensitive content.
+
+Optionally configure your own API key and model in **Settings** to contact your provider directly. Clear the key to return to free mode.
+
+For a local smoke test run `pnpm build`, then `python tests/free_mode.py` with Playwright and Chromium installed. The test mocks external AI calls.
 
 ### AI Platforms
 

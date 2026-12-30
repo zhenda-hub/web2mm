@@ -30,7 +30,7 @@ export function renderMindmap(svgEl: SVGElement, markdown: string): Markmap {
     duration: 500,
     maxWidth: 200,
     paddingX: 12,
-  }, { ...root, type: root.type });
+  }, root);
 
   // 添加工具栏
   try {

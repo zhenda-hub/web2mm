@@ -14,6 +14,8 @@
       <div class="welcome-icon">🗺️</div>
       <h1>web2mm</h1>
       <p>将网页总结为思维导图</p>
+      <strong class="quota"></strong>
+      <small id="data-notice">免费模式会将正文或选中文本经 Cloudflare 发给硅基流动，请勿提交敏感内容。</small>
       <button id="btn-summarize-page" class="btn btn-primary">总结当前页面</button>
       <button id="btn-summarize-selection" class="btn btn-secondary">总结选中文本</button>
       <button id="btn-settings" class="btn btn-ghost">⚙️ 设置</button>
@@ -37,6 +39,7 @@
           <button id="btn-export-mm" class="btn btn-ghost" title="导出 .mm">📂</button>
         </div>
       </div>
+      <small class="quota"></small>
       <div id="mindmap-container">
         <svg id="mindmap-svg"></svg>
       </div>
@@ -71,7 +74,7 @@
             <option value="selection">选中文本</option>
           </select>
         </div>
-        <p class="settings-hint">💡 不填 API Key 可使用免费服务（每日限额）</p>
+        <p class="settings-hint">💡 留空即可免费使用，每台设备每天 5 次，缓存命中不扣次数。</p>
         <button id="btn-clear-cache" class="btn btn-secondary" style="max-width:100%">清除缓存</button>
       </div>
     </div>

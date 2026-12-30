@@ -5,7 +5,19 @@ import { MODELS } from '@/lib/ai/models';
 
 type ViewName = 'welcome' | 'loading' | 'result' | 'settings' | 'error';
 
-let currentTabId: number | null = null;
+let lastSource: 'page' | 'selection' = 'page';
+
+async function refreshQuota() {
+  const settings = await loadSettings();
+  const { web2mmQuota } = await browser.storage.local.get('web2mmQuota');
+  const quota = web2mmQuota as { resetAt: number; remaining: number } | undefined;
+  const remaining = quota && quota.resetAt > Date.now() ? quota.remaining : 5;
+  const label = settings.apiKey ? '使用自己的 API Key' : '今日免费剩余 ' + remaining + ' / 5 次 · 北京时间 08:00 恢复';
+  document.querySelectorAll('.quota').forEach(el => { el.textContent = label; });
+  document.getElementById('data-notice')!.textContent = settings.apiKey
+    ? '正文或选中文本将直接发送给你配置的 AI 服务商。'
+    : '免费模式会将正文或选中文本经 Cloudflare 发给硅基流动，请勿提交敏感内容。';
+}
 
 function showView(name: ViewName) {
   document.querySelectorAll('.view').forEach((el) => el.classList.remove('active'));
@@ -18,7 +30,7 @@ function showError(msg: string) {
 }
 
 async function getCurrentTabId(): Promise<number> {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id) throw new Error('No active tab found');
   return tab.id;
 }
@@ -30,13 +42,12 @@ async function summarize(source: 'page' | 'selection') {
   try {
     loadingText.textContent = '正在提取页面内容...';
 
-    if (!currentTabId) {
-      currentTabId = await getCurrentTabId();
-    }
+    lastSource = source;
+    const currentTabId = await getCurrentTabId();
 
     loadingText.textContent = '正在分析并总结...';
 
-    const response = await chrome.runtime.sendMessage({
+    const response = await browser.runtime.sendMessage({
       action: 'extractAndSummarize',
       tabId: currentTabId,
       source,
@@ -49,13 +60,15 @@ async function summarize(source: 'page' | 'selection') {
     const { content, markdown } = response.data;
 
     // 渲染思维导图
-    const svg = document.getElementById('mindmap-svg')!;
+    const svg = document.querySelector<SVGSVGElement>('#mindmap-svg')!;
+    showView('result');
     renderMindmap(svg, markdown);
 
     document.getElementById('result-title')!.textContent = content.title;
-    showView('result');
   } catch (err) {
-    showError(String(err));
+    showError(err instanceof Error ? err.message : String(err));
+  } finally {
+    void refreshQuota();
   }
 }
 
@@ -113,7 +126,7 @@ function setupEventListeners() {
   document.getElementById('btn-settings-back')!.addEventListener('click', () => showView('welcome'));
   document.getElementById('btn-back')!.addEventListener('click', () => showView('welcome'));
   document.getElementById('btn-error-back')!.addEventListener('click', () => showView('welcome'));
-  document.getElementById('btn-retry')!.addEventListener('click', () => summarize('page'));
+  document.getElementById('btn-retry')!.addEventListener('click', () => summarize(lastSource));
 
   // 清除缓存
   document.getElementById('btn-clear-cache')!.addEventListener('click', async () => {
@@ -128,4 +141,9 @@ document.addEventListener('DOMContentLoaded', () => {
   showView('welcome');
   setupEventListeners();
   initSettings();
+  void refreshQuota();
+  window.addEventListener('focus', refreshQuota);
+  browser.storage.onChanged.addListener((changes) => {
+    if (changes.web2mm_settings || changes.web2mmQuota) void refreshQuota();
+  });
 });
