@@ -63,6 +63,8 @@ async function edge(env, zip) {
     }, 'InProgress', 'Succeeded');
   }
   await submit(url + '/draft/package', 'application/zip', zip);
+  console.log('Edge package validated.');
+  if (env.DRAFT_ONLY === 'true') return;
   await submit(url, 'application/json', JSON.stringify({ notes: 'Web2MM update. Free mode requires no sign-in.' }));
 }
 
@@ -82,6 +84,6 @@ export async function publish(store, env, zip) {
 if (import.meta.main) {
   const store = process.argv[2];
   if (await publish(store, process.env, readFileSync(process.env.PACKAGE))) {
-    console.log(store + ' submitted for review.');
+    console.log(process.env.DRAFT_ONLY === 'true' ? 'Draft uploaded.' : store + ' submitted for review.');
   }
 }

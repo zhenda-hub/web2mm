@@ -2,6 +2,7 @@ name: Release
 
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -10,15 +11,48 @@ on:
         required: true
       store:
         type: choice
-        options: [chrome, edge, both]
+        options: [chrome, edge, both, edge-draft]
         required: true
 
 permissions:
   contents: read
 
 jobs:
+  version:
+    if: github.event_name == 'push' && !github.event.deleted
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$(jq -r .version package.json)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo "::error::Tag and manifest version differ"
+            exit 1
+          fi
+          latest=$(gh release view --json tagName --jq .tagName)
+          if [[ "$latest" == "$tag" || "$(printf '%s\n' "$latest" "$tag" | sort -V | tail -1)" != "$tag" ]]; then
+            echo "Skipping $tag. Latest release is $latest." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   release:
-    if: github.event_name == 'push'
+    needs: version
+    if: needs.version.outputs.tag != ''
+    concurrency: release-${{ needs.version.outputs.tag }}
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -40,7 +74,7 @@ jobs:
         run: |
           set -euo pipefail
           version=$(node -p "require('../package.json').version")
-          test "$GITHUB_REF_NAME" = "v$version"
+          test "$TAG" = "v$version"
           chrome="web2mm-$version-chrome.zip"
           edge="web2mm-$version-edge.zip"
           unzip -t "$chrome"
@@ -52,19 +86,26 @@ jobs:
           cp "$chrome" "$edge"
           sha256sum "$chrome" "$edge" > SHA256SUMS
       - name: Publish GitHub release
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=${GITHUB_REF_NAME#v}
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Web2MM $GITHUB_REF_NAME" \
+          version=${TAG#v}
+          if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            git fetch --no-tags origin "refs/tags/$TAG"
+            test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$GITHUB_SHA"
+          fi
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "Web2MM $TAG" \
             --generate-notes --notes "下载对应浏览器的 ZIP 并解压。在 chrome://extensions 或 edge://extensions 启用开发者模式，选择加载已解压的扩展程序。两个浏览器共用 Manifest V3 构建。免费模式由 Cloudflare Workers AI 提供，每个安装实例每天最多 5 次，全站共享额度用完后暂停。" \
             ".output/web2mm-$version-chrome.zip" ".output/web2mm-$version-edge.zip" .output/SHA256SUMS
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
   stores:
     needs: release
     if: >-
       always() && !cancelled() &&
-      (needs.release.result == 'success' ||
+      ((needs.release.result == 'success' && needs.release.outputs.tag != '') ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -81,10 +122,10 @@ jobs:
         with:
           node-version: 24
       - name: Download published package and check checksum
-        if: github.event_name == 'push' || inputs.store == 'both' || inputs.store == matrix.store
+        if: github.event_name == 'push' || inputs.store == 'both' || inputs.store == matrix.store || (inputs.store == 'edge-draft' && matrix.store == 'edge')
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: ${{ inputs.tag || needs.release.outputs.tag }}
           STORE: ${{ matrix.store }}
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
@@ -105,6 +146,7 @@ jobs:
       - name: Submit Edge update
         if: matrix.store == 'edge' && env.PACKAGE != ''
         env:
+          DRAFT_ONLY: ${{ inputs.store == 'edge-draft' }}
           EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
           EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
           EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}

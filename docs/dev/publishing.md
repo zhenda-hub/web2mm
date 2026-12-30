@@ -1,6 +1,6 @@
 # Web2MM 发布
 
-推送与 package.json 一致的版本标签（例如 `v0.1.2`）会触发 [Release](https://github.com/zhenda-hub/web2mm/actions/workflows/release.yml)。流程运行类型检查、商店模拟测试，并检查 ZIP 内的版本和文件。Chrome 和 Edge 使用同一份 Manifest V3 构建，两个附件的 SHA-256 应相同。
+推送到 `main` 时，若 package.json 的版本高于最新正式版，工作流会自动创建版本标签并发布，然后向已配置的商店提交审核。相同或更低版本会跳过，不会覆盖已有安装包。也可以推送与 package.json 一致的版本标签触发 [Release](https://github.com/zhenda-hub/web2mm/actions/workflows/release.yml)。流程运行类型检查、商店模拟测试，并检查 ZIP 内的版本和文件。Chrome 和 Edge 使用同一份 Manifest V3 构建，两个附件的 SHA-256 应相同。
 
 ## 首次配置
 
@@ -12,4 +12,4 @@
 
 ## 补交已有版本
 
-在 Release 工作流的 Run workflow 中选择 main，输入已发布的标签并指定 chrome、edge 或 both。流程只下载并校验对应附件，缺少凭据时会报错。重试前先检查开发者后台是否已在审核，避免重复提交。用 `node --test tests/stores.test.mjs` 在本地运行模拟测试，无需密钥。
+在 Release 工作流的 Run workflow 中选择 main，输入已发布的标签并指定 chrome、edge 或 both。若商店要求先补全隐私字段，选择 edge-draft 仅上传草稿，再到 Partner Center 完成披露。流程只下载并校验对应附件，缺少凭据时会报错。重试前先检查开发者后台是否已在审核，避免重复提交。用 `node --test tests/stores.test.mjs` 在本地运行模拟测试，无需密钥。

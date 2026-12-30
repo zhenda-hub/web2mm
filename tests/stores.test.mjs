@@ -33,3 +33,12 @@ test('failed upload never publishes', async t => {
   await assert.rejects(publish('edge', env, zip));
   assert.equal(api.mock.callCount(), 1);
 });
+
+test('Edge draft only validates the upload without submitting for review', async t => {
+  const api = t.mock.method(globalThis, 'fetch', async (url, options) =>
+    options.method === 'POST' ? new Response(null, { status: 202, headers: { Location: 'op' } })
+      : Response.json({ status: 'Succeeded' }));
+  assert.ok(await publish('edge', { EDGE_PRODUCT_ID: 'mock', EDGE_CLIENT_ID: 'mock',
+    EDGE_API_KEY: 'mock', DRAFT_ONLY: 'true' }, zip));
+  assert.equal(api.mock.callCount(), 2);
+});
