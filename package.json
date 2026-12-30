@@ -1,6 +1,6 @@
 {
   "name": "web2mm",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Summarize webpages into interactive mind maps",
   "private": true,
   "scripts": {

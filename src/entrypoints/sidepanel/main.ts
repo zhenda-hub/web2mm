@@ -12,11 +12,11 @@ async function refreshQuota() {
   const { web2mmQuota } = await browser.storage.local.get('web2mmQuota');
   const quota = web2mmQuota as { resetAt: number; remaining: number } | undefined;
   const remaining = quota && quota.resetAt > Date.now() ? quota.remaining : 5;
-  const label = settings.apiKey ? '使用自己的 API Key' : '今日免费剩余 ' + remaining + ' / 5 次 · 北京时间 08:00 恢复';
+  const label = settings.apiKey && !settings.freeMode ? '使用自己的 API Key' : '今日免费剩余 ' + remaining + ' / 5 次 · 北京时间 08:00 恢复';
   document.querySelectorAll('.quota').forEach(el => { el.textContent = label; });
-  document.getElementById('data-notice')!.textContent = settings.apiKey
+  document.getElementById('data-notice')!.textContent = settings.apiKey && !settings.freeMode
     ? '正文或选中文本将直接发送给你配置的 AI 服务商。'
-    : '免费模式会将正文或选中文本经 Cloudflare 发给硅基流动，请勿提交敏感内容。';
+    : '免费模式由 Cloudflare Workers AI 处理正文或选中文本，请勿提交敏感内容。';
 }
 
 function showView(name: ViewName) {
@@ -78,43 +78,47 @@ async function initSettings() {
   const platformSelect = document.getElementById('select-platform') as HTMLSelectElement;
   const modelSelect = document.getElementById('select-model') as HTMLSelectElement;
   const apiKeyInput = document.getElementById('input-api-key') as HTMLInputElement;
+  const personalFields = document.getElementById('personal-fields')!;
+  platformSelect.value = settings.freeMode || !settings.apiKey ? 'cloudflare' : settings.platform;
 
-  platformSelect.value = settings.platform;
-  apiKeyInput.value = settings.apiKey;
-
-  function updateModelOptions() {
+  function showProvider() {
     const platform = platformSelect.value;
-    const models = MODELS[platform] || [];
-    modelSelect.innerHTML = '';
-    for (const m of models) {
-      const opt = document.createElement('option');
-      opt.value = m.id;
-      opt.textContent = m.name;
-      modelSelect.appendChild(opt);
+    personalFields.hidden = platform === 'cloudflare';
+    const saved = settings.platform === platform;
+    apiKeyInput.value = saved ? settings.apiKey : '';
+    modelSelect.replaceChildren();
+    for (const model of MODELS[platform] || []) {
+      modelSelect.add(new Option(model.name, model.id));
     }
-    modelSelect.value = settings.model;
+    if (saved && MODELS[platform]?.some(m => m.id === settings.model)) {
+      modelSelect.value = settings.model;
+    }
   }
 
-  updateModelOptions();
-
-  platformSelect.addEventListener('change', () => {
-    const models = MODELS[platformSelect.value] || [];
-    if (models.length > 0) {
-      modelSelect.value = models[0].id;
+  function persistProvider() {
+    const platform = platformSelect.value;
+    const apiKey = apiKeyInput.value.trim();
+    if (platform === 'cloudflare' || !apiKey) {
+      // Do not pass a previously saved key to another provider.
+      return saveSettings({ freeMode: true });
     }
-    updateModelOptions();
-    saveSettings({
-      platform: platformSelect.value,
-      model: modelSelect.value,
-    });
-  });
+    Object.assign(settings, { platform, apiKey, model: modelSelect.value, freeMode: false });
+    return saveSettings(settings);
+  }
 
-  modelSelect.addEventListener('change', () => {
-    saveSettings({ model: modelSelect.value });
+  showProvider();
+  platformSelect.addEventListener('change', () => {
+    showProvider();
+    void persistProvider();
   });
-
+  modelSelect.addEventListener('change', persistProvider);
   apiKeyInput.addEventListener('change', () => {
-    saveSettings({ apiKey: apiKeyInput.value.trim() });
+    if (!apiKeyInput.value.trim() && settings.platform === platformSelect.value) {
+      settings.apiKey = '';
+      void saveSettings({ apiKey: '', freeMode: true });
+    } else {
+      void persistProvider();
+    }
   });
 }
 

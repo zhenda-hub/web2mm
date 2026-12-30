@@ -15,7 +15,7 @@
       <h1>web2mm</h1>
       <p>将网页总结为思维导图</p>
       <strong class="quota"></strong>
-      <small id="data-notice">免费模式会将正文或选中文本经 Cloudflare 发给硅基流动，请勿提交敏感内容。</small>
+      <small id="data-notice">免费模式由 Cloudflare Workers AI 处理正文或选中文本，请勿提交敏感内容。</small>
       <button id="btn-summarize-page" class="btn btn-primary">总结当前页面</button>
       <button id="btn-summarize-selection" class="btn btn-secondary">总结选中文本</button>
       <button id="btn-settings" class="btn btn-ghost">⚙️ 设置</button>
@@ -55,17 +55,20 @@
         <div class="setting-group">
           <label for="select-platform">AI 平台</label>
           <select id="select-platform">
+            <option value="cloudflare">Cloudflare Workers AI（免费 · 默认）</option>
             <option value="siliconflow">硅基流动 (SiliconFlow)</option>
             <option value="openrouter">OpenRouter</option>
           </select>
         </div>
-        <div class="setting-group">
-          <label for="input-api-key">API Key (可选，留空使用免费服务)</label>
-          <input id="input-api-key" type="password" placeholder="sk-..." />
-        </div>
-        <div class="setting-group">
-          <label for="select-model">模型</label>
-          <select id="select-model"></select>
+        <div id="personal-fields" hidden>
+          <div class="setting-group">
+            <label for="input-api-key">API Key (可选，留空使用免费服务)</label>
+            <input id="input-api-key" type="password" placeholder="sk-..." />
+          </div>
+          <div class="setting-group">
+            <label for="select-model">模型</label>
+            <select id="select-model"></select>
+          </div>
         </div>
         <div class="setting-group">
           <label for="select-source">默认内容来源</label>
@@ -74,7 +77,7 @@
             <option value="selection">选中文本</option>
           </select>
         </div>
-        <p class="settings-hint">💡 留空即可免费使用，每台设备每天 5 次，缓存命中不扣次数。</p>
+        <p class="settings-hint">Cloudflare 使用 GLM-4.7-Flash，每天最多免费 5 次，全站额度用完后暂停。其他平台需自备 Key，留空时使用免费服务。</p>
         <button id="btn-clear-cache" class="btn btn-secondary" style="max-width:100%">清除缓存</button>
       </div>
     </div>

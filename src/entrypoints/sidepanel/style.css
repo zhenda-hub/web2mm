@@ -214,6 +214,8 @@ html.markmap-dark #mindmap-container {
   overflow-y: auto;
 }
 
+#personal-fields:not([hidden]) { display: contents; }
+
 .setting-group {
   display: flex;
   flex-direction: column;

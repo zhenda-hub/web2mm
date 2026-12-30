@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     }""")
     article = ctx.pages[0]
     article.route('https://example.test/**', lambda route: route.fulfill(
-        content_type='text/html', body='<title>Nature</title><article><p>' +
+        content_type='text/html; charset=utf-8', body='<title>Nature</title><article><p>' +
         route.request.url + ' Mountains and rivers form a landscape. ' * 30 + '</p></article>'))
     panel = ctx.new_page()
     panel.set_viewport_size({'width': 360, 'height': 680})
@@ -55,6 +55,9 @@ with sync_playwright() as pw:
     assert len(calls) == 6 and len(set(calls)) == 1 and len(calls[0]) == 36
     panel.locator('#btn-error-back').evaluate('b => b.click()')
     panel.locator('#btn-settings').evaluate('b => b.click()')
+    provider = panel.locator('#select-platform')
+    assert provider.input_value() == 'cloudflare'
+    provider.select_option('siliconflow')
     panel.locator('#input-api-key').fill('mock')
     panel.locator('#input-api-key').dispatch_event('change')
     panel.locator('#btn-settings-back').evaluate('b => b.click()')
@@ -62,5 +65,15 @@ with sync_playwright() as pw:
     generate(6, 'result')
     assert 'Personal' in panel.locator('#mindmap-svg').text_content()
     assert len(worker.evaluate('self.calls')) == 6
+    panel.locator('#btn-back').evaluate('b => b.click()')
+    panel.locator('#btn-settings').evaluate('b => b.click()')
+    provider.select_option('openrouter')
+    assert not panel.locator('#input-api-key').input_value()
+    assert panel.locator('#select-model').input_value()
+    provider.select_option('cloudflare')
+    assert panel.locator('#input-api-key').is_hidden()
+    panel.locator('#btn-settings-back').evaluate('b => b.click()')
+    generate(7, 'error')
+    assert len(worker.evaluate('self.calls')) == 7
     print('PASS: free, cache, remaining, sixth blocked, personal key')
     ctx.close()

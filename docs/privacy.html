@@ -76,8 +76,8 @@
 
     <h2 lang="zh">数据收集</h2>
     <h2 lang="en">Data Collection</h2>
-    <p lang="zh">点击总结且未命中缓存时，免费模式将最多 12,000 个字符的正文或选中文本与随机安装标识发往 Cloudflare 网关。网关将文本交给硅基流动处理，不在额度数据库保存正文。安装标识、调用时间和状态用于限额，计划在次日 UTC 00:02 清除。使用自己的密钥时直接请求所选服务商。请勿提交敏感内容。</p>
-    <p lang="en">When you request a summary that is not cached, free mode sends up to 12,000 characters and a random installation ID to a Cloudflare gateway. SiliconFlow processes the text. The quota database stores only request metadata including installation ID, time and status, scheduled for deletion at 00:02 UTC the next day. With your own key the extension contacts your provider directly. Avoid sensitive content.</p>
+    <p lang="zh">点击总结且未命中缓存时，免费模式将最多 12,000 个字符的正文或选中文本与随机安装标识发往 Cloudflare 网关。网关通过 Cloudflare Workers AI 处理文本，不在额度数据库保存正文。安装标识、调用时间和状态用于限额，计划在次日 UTC 00:02 清除。使用自己的密钥时直接请求所选服务商。请勿提交敏感内容。</p>
+    <p lang="en">When you request a summary that is not cached, free mode sends up to 12,000 characters and a random installation ID to a Cloudflare gateway. Cloudflare Workers AI processes the text. The quota database stores only request metadata including installation ID, time and status, scheduled for deletion at 00:02 UTC the next day. With your own key the extension contacts your provider directly. Avoid sensitive content.</p>
 
     <h2 lang="zh">数据存储</h2>
     <h2 lang="en">Data Storage</h2>
@@ -99,10 +99,12 @@
     <p lang="zh">Web2MM 将网页文本内容发送给 AI 提供商进行总结。此操作仅在您点击"总结"按钮时发生：</p>
     <p lang="en">Web2MM sends webpage text content to AI providers for summarization. This only happens when you click the "Summarize" button:</p>
     <ul lang="zh">
+      <li>Cloudflare Workers AI（默认免费模式）</li>
       <li><strong>硅基流动</strong>（<a href="https://siliconflow.cn" target="_blank">siliconflow.cn</a>）— 国内 AI 平台</li>
       <li><strong>OpenRouter</strong>（<a href="https://openrouter.ai" target="_blank">openrouter.ai</a>）— 海外 AI 平台</li>
     </ul>
     <ul lang="en">
+      <li>Cloudflare Workers AI (default free mode)</li>
       <li><strong>SiliconFlow</strong> (<a href="https://siliconflow.cn" target="_blank">siliconflow.cn</a>) — Chinese AI platform</li>
       <li><strong>OpenRouter</strong> (<a href="https://openrouter.ai" target="_blank">openrouter.ai</a>) — International AI platform</li>
     </ul>

@@ -1,6 +1,7 @@
 export interface Settings {
   platform: string;
   apiKey: string;
+  freeMode?: boolean;
   model: string;
 }
 

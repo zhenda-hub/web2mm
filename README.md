@@ -7,16 +7,16 @@ A browser extension that summarizes webpage content into interactive mind maps. 
 - **Smart Extraction**: Automatically removes ads, navigation, and sidebar noise to extract clean article text. Also supports user-selected text.
 - **AI Summarization**: Calls LLMs to generate hierarchical summaries in Markdown format.
 - **Interactive Mind Map**: Real-time rendering with zoom, fold, and drag support. Light/dark theme toggle.
-- **Dual Platform**: SiliconFlow (China) + OpenRouter (International), unified OpenAI-compatible API.
+- **AI providers** include Cloudflare Workers AI by default and optional SiliconFlow or OpenRouter with your own key.
 - **Free Tier**: Built-in free quota — works out of the box without an API key.
 - **Smart Cache**: 24-hour AI response cache to avoid redundant API calls.
-- **Open Source**: MITNC-1.0 license. No data collection.
+- **Open Source**: MITNC-1.0 license. See the [privacy policy](docs/privacy.html) for data processing.
 
 ## Install
 
 ### From Release (Recommended)
 
-1. Download `web2mm-*-chrome.zip` from [Latest Release](https://github.com/zhenda-hub/web2mm/releases/latest)
+1. Download `web2mm-*-chrome.zip` for Chrome or `web2mm-*-edge.zip` for Edge from [Latest Release](https://github.com/zhenda-hub/web2mm/releases/latest)
 2. Unzip the file
 3. Open `chrome://extensions` (or `edge://extensions`)
 4. Enable **Developer mode** (top right)
@@ -37,7 +37,7 @@ pnpm build
 3. Click **Summarize** (full page) or select text first, then click **Summarize Selection**
 4. AI generates a mind map automatically
 
-Free mode allows five successful generations per installation per UTC day, subject to shared capacity. Cache hits are free. Up to 12,000 characters go through Cloudflare to SiliconFlow. Avoid sensitive content.
+Free mode allows five successful generations per installation per UTC day, subject to shared capacity. Cache hits are free. Up to 12,000 characters are processed by Cloudflare Workers AI. Avoid sensitive content.
 
 Optionally configure your own API key and model in **Settings** to contact your provider directly. Clear the key to return to free mode.
 
@@ -47,6 +47,7 @@ For a local smoke test run `pnpm build`, then `python tests/free_mode.py` with P
 
 | Platform | Description | Recommended Models |
 |----------|-------------|-------------------|
+| Cloudflare Workers AI | Default free mode | GLM-4.7-Flash |
 | SiliconFlow | China-based, some models free | Qwen2.5-7B, DeepSeek-V3 |
 | OpenRouter | International, 200+ models | GPT-4o Mini, Gemini Flash, Claude Haiku |
 
@@ -86,6 +87,8 @@ pnpm build            # Production build
 pnpm build -b firefox # Firefox build
 pnpm zip              # Package for Chrome Web Store
 ```
+
+[Release and store automation](docs/dev/publishing.md)
 
 ## Links
 

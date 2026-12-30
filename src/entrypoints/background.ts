@@ -63,11 +63,12 @@ export default defineBackground(() => {
     let markdown: string;
 
     // 先查缓存
-    const cacheModel = settings.apiKey ? settings.platform + ':' + settings.model : 'web2mm-free';
+    const personal = settings.apiKey && !settings.freeMode;
+    const cacheModel = personal ? settings.platform + ':' + settings.model : 'workers-ai-glm-4.7-flash';
     const cached = await getCachedResult(content.textContent, cacheModel);
     if (cached) {
       markdown = cached.markdown;
-    } else if (settings.apiKey) {
+    } else if (personal) {
       // 用户自带 Key 模式
       markdown = await summarizeWithProvider({
         textContent: content.textContent,
