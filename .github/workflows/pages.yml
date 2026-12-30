@@ -3,7 +3,7 @@ name: Deploy Pages
 on:
   push:
     branches: [main]
-    paths: [docs/**]
+    paths: [docs/privacy.html, .github/redirects.py, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -26,9 +26,12 @@ jobs:
 
       - uses: actions/configure-pages@v5
 
+      - name: Generate legacy site redirects
+        run: python3 .github/redirects.py
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: _redirects
 
       - id: deploy
         uses: actions/deploy-pages@v4
