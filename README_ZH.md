@@ -90,9 +90,7 @@ pnpm zip              # 打包发布
 
 ## 链接
 
-- **产品主页**：https://zhenda-hub.github.io/web2mm/
-- **隐私政策**：https://zhenda-hub.github.io/web2mm/privacy.html
-- **问题反馈**：https://github.com/zhenda-hub/web2mm/issues
+- **产品主页**：https://web2mm.pages.dev/
 
 ## 许可证
 
